@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Verification</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Animated background elements */
+        body::before,
+        body::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 20s infinite ease-in-out;
+        }
+
+        body::before {
+            width: 300px;
+            height: 300px;
+            top: -100px;
+            left: -100px;
+            animation-delay: 0s;
+        }
+
+        body::after {
+            width: 400px;
+            height: 400px;
+            bottom: -150px;
+            right: -150px;
+            animation-delay: 5s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(50px, 50px) scale(1.1); }
+        }
+
+        .container {
+            background: white;
+            border-radius: 24px;
+            padding: 60px 50px;
+            max-width: 480px;
+            width: 100%;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .icon-wrapper {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(102, 126, 234, 0.7); }
+            50% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(102, 126, 234, 0); }
+        }
+
+        .icon-wrapper svg {
+            width: 35px;
+            height: 35px;
+            fill: white;
+        }
+
+        h1 {
+            font-size: 32px;
+            color: #1a1a1a;
+            margin-bottom: 15px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .description {
+            color: #666;
+            font-size: 15px;
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        .email {
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 45px;
+            display: block;
+            font-size: 15px;
+        }
+
+        .otp-inputs {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 45px;
+        }
+
+        .otp-input {
+            width: 58px;
+            height: 58px;
+            border: 2px solid #e5e7eb;
+            border-radius: 14px;
+            font-size: 26px;
+            text-align: center;
+            font-weight: 700;
+            color: #1a1a1a;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            outline: none;
+            background: #f9fafb;
+        }
+
+        .otp-input:focus {
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            transform: scale(1.05);
+        }
+
+        .otp-input.filled {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #f0f4ff 0%, #e8edff 100%);
+            color: #667eea;
+        }
+
+        .otp-input.error {
+            border-color: #ef4444;
+            background: #fee;
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        .confirm-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .confirm-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .confirm-btn:hover::before {
+            left: 100%;
+        }
+
+        .confirm-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .confirm-btn:active {
+            transform: translateY(0);
+        }
+
+        .confirm-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .confirm-btn.success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .resend-text {
+            color: #999;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .timer {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .resend-link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .resend-link:hover {
+            color: #5568d3;
+            text-decoration: underline;
+        }
+
+        .back-link {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            padding: 8px 16px;
+            border-radius: 8px;
+        }
+
+        .back-link:hover {
+            background: #f0f4ff;
+            color: #5568d3;
+        }
+
+        .back-link::before {
+            content: "←";
+            font-size: 20px;
+            transition: transform 0.3s;
+        }
+
+        .back-link:hover::before {
+            transform: translateX(-4px);
+        }
+
+        .message {
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            margin-top: 20px;
+            font-weight: 600;
+            display: none;
+            animation: slideDown 0.4s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .success-message {
+            background: #d1fae5;
+            color: #065f46;
+            border: 2px solid #10b981;
+        }
+
+        .error-message {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 2px solid #ef4444;
+        }
+
+        @media (max-width: 520px) {
+            .container {
+                padding: 50px 35px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+
+            .otp-input {
+                width: 48px;
+                height: 48px;
+                font-size: 22px;
+            }
+
+            .otp-inputs {
+                gap: 8px;
+            }
+
+            .icon-wrapper {
+                width: 60px;
+                height: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="icon-wrapper">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+            </svg>
+        </div>
+
+        <h1>Check your email</h1>
+        <p class="description">We've sent a verification code to</p>
+        <span class="email">example@gmail.com</span>
+
+        <div class="otp-inputs">
+            <input type="text" class="otp-input" maxlength="1" pattern="\d*" inputmode="numeric">
+            <input type="text" class="otp-input" maxlength="1" pattern="\d*" inputmode="numeric">
+            <input type="text" class="otp-input" maxlength="1" pattern="\d*" inputmode="numeric">
+            <input type="text" class="otp-input" maxlength="1" pattern="\d*" inputmode="numeric">
+            <input type="text" class="otp-input" maxlength="1" pattern="\d*" inputmode="numeric">
+            <input type="text" class="otp-input" maxlength="1" pattern="\d*" inputmode="numeric">
+        </div>
+
+        <button class="confirm-btn" onclick="verifyOTP()">Confirm</button>
+        
+        <p class="resend-text">Didn't receive the code? <span id="timerSection">Resend in <span class="timer" id="timer">02:00</span></span></p>
+        
+        <a href="#" class="back-link">Back</a>
+
+        <p class="message success-message" id="successMsg">✓ Verification successful! Redirecting...</p>
+        <p class="message error-message" id="errorMsg">✗ Invalid code. Please try again.</p>
+
+    <script>
+        const inputs = document.querySelectorAll('.otp-input');
+        const confirmBtn = document.querySelector('.confirm-btn');
+        const successMsg = document.getElementById('successMsg');
+        const errorMsg = document.getElementById('errorMsg');
+        const timerDisplay = document.getElementById('timer');
+        const timerSection = document.getElementById('timerSection');
+        const CORRECT_OTP = '789402';
+
+        // OTP input handling with improved UX
+        inputs.forEach((input, index) => {
+            input.addEventListener('input', (e) => {
+                const value = e.target.value;
+                
+                // Only allow numbers
+                if (!/^\d*$/.test(value)) {
+                    e.target.value = '';
+                    return;
+                }
+
+                // Remove error state
+                inputs.forEach(inp => inp.classList.remove('error'));
+                errorMsg.style.display = 'none';
+
+                // Add filled class with animation
+                if (value) {
+                    input.classList.add('filled');
+                } else {
+                    input.classList.remove('filled');
+                }
+
+                // Auto-focus next input
+                if (value && index < inputs.length - 1) {
+                    inputs[index + 1].focus();
+                }
+
+                // Auto-submit when all fields are filled
+                if (index === inputs.length - 1 && value) {
+                    setTimeout(() => verifyOTP(), 300);
+                }
+            });
+
+            // Handle backspace
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace') {
+                    if (!input.value && index > 0) {
+                        inputs[index - 1].focus();
+                        inputs[index - 1].value = '';
+                        inputs[index - 1].classList.remove('filled');
+                    } else if (input.value) {
+                        input.value = '';
+                        input.classList.remove('filled');
+                    }
+                }
+            });
+
+            // Handle paste with improved detection
+            input.addEventListener('paste', (e) => {
+                e.preventDefault();
+                const pastedData = e.clipboardData.getData('text').trim();
+                const digits = pastedData.match(/\d/g);
+                
+                if (digits) {
+                    digits.slice(0, 6).forEach((digit, i) => {
+                        if (inputs[i]) {
+                            inputs[i].value = digit;
+                            inputs[i].classList.add('filled');
+                        }
+                    });
+                    
+                    if (digits.length >= 6) {
+                        setTimeout(() => verifyOTP(), 300);
+                    } else if (digits.length < 6) {
+                        inputs[digits.length].focus();
+                    }
+                }
+            });
+
+            // Add selection on focus
+            input.addEventListener('focus', (e) => {
+                e.target.select();
+            });
+        });
+
+        // Enhanced countdown timer
+        let timeLeft = 120; // 2:00 in seconds
+        const countdown = setInterval(() => {
+            timeLeft--;
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (timeLeft <= 0) {
+                clearInterval(countdown);
+                timerSection.innerHTML = '<a href="#" class="resend-link" onclick="resendCode(event)">Resend code</a>';
+            }
+        }, 1000);
+
+        // Resend code function
+        function resendCode(e) {
+            e.preventDefault();
+            timerSection.innerHTML = 'Code sent! Resend in <span class="timer" id="timer">02:00</span>';
+            timeLeft = 120;
+            
+            // Show brief success message
+            const tempMsg = document.createElement('div');
+            tempMsg.className = 'message success-message';
+            tempMsg.style.display = 'block';
+            tempMsg.textContent = '✓ New code sent to your email!';
+            document.querySelector('.container').appendChild(tempMsg);
+            
+            setTimeout(() => tempMsg.remove(), 3000);
+        }
+
+        // Enhanced verify OTP function
+        function verifyOTP() {
+            const otp = Array.from(inputs).map(input => input.value).join('');
+            
+            successMsg.style.display = 'none';
+            errorMsg.style.display = 'none';
+
+            if (otp.length !== 6) {
+                errorMsg.textContent = '✗ Please enter all 6 digits.';
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            // Show loading state
+            confirmBtn.textContent = 'Verifying...';
+            confirmBtn.disabled = true;
+            confirmBtn.style.opacity = '0.7';
+
+            setTimeout(() => {
+                if (otp === CORRECT_OTP) {
+                    // Success state
+                    successMsg.style.display = 'block';
+                    confirmBtn.textContent = 'Verified ✓';
+                    confirmBtn.classList.add('success');
+                    confirmBtn.disabled = true;
+                    
+                    // Add success animation to inputs
+                    inputs.forEach((input, i) => {
+                        setTimeout(() => {
+                            input.style.borderColor = '#10b981';
+                            input.style.background = '#d1fae5';
+                        }, i * 50);
+                    });
+
+                    // Simulate redirect
+                    setTimeout(() => {
+                        successMsg.textContent = '✓ Redirecting to dashboard...';
+                    }, 1500);
+                } else {
+                    // Error state
+                    errorMsg.style.display = 'block';
+                    confirmBtn.textContent = 'Confirm';
+                    confirmBtn.disabled = false;
+                    confirmBtn.style.opacity = '1';
+                    
+                    // Add error animation to inputs
+                    inputs.forEach(input => {
+                        input.classList.add('error');
+                        setTimeout(() => input.classList.remove('error'), 500);
+                    });
+                    
+                    // Clear inputs on error
+                    setTimeout(() => {
+                        inputs.forEach(input => {
+                            input.value = '';
+                            input.classList.remove('filled');
+                        });
+                        inputs[0].focus();
+                    }, 500);
+                }
+            }, 1200);
+        }
+
+        // Focus first input on load
+        window.addEventListener('load', () => {
+            inputs[0].focus();
+        });
+
+        // Allow Enter key to submit
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                verifyOTP();
+            }
+        });
+
+        // Prevent form submission on Enter in inputs
+        inputs.forEach(input => {
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    verifyOTP();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
